@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model MataKuliah {
+  id         Int     @id @default(autoincrement())
+  nama       String
+  kode_unik  String  @unique
+  nama_dosen String
+  url_image  String?
+  kelas      Kelas[]
+
+  @@map("matakuliah")
+}
+
+model Mahasiswa {
+  id    Int     @id @default(autoincrement())
+  nama  String
+  nim   String  @unique
+  kelas Kelas[]
+
+  @@map("mahasiswa")
+}
+
+model Kelas {
+  id            Int        @id @default(autoincrement())
+  matakuliah_id Int
+  mahasiswa_id  Int
+  tanggalKelas  DateTime   @db.Date
+  jamKelas      String
+
+  matakuliah    MataKuliah @relation(fields: [matakuliah_id], references: [id], onDelete: Cascade)
+  mahasiswa     Mahasiswa  @relation(fields: [mahasiswa_id], references: [id], onDelete: Cascade)
+
+  @@map("kelas")
+}
